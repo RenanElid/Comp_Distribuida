@@ -57,6 +57,7 @@ O gateway tira o `/api` antes de repassar. Por exemplo, `GET /api/alunos` chega 
 | GET | `/api/usuarios?perfil=&pagina=&tamanho=` | ADMIN |
 | POST | `/api/usuarios` | ADMIN |
 | GET, PUT, DELETE | `/api/usuarios/{id}` | ADMIN (DELETE só desativa a conta) |
+| DELETE | `/api/usuarios/{id}/definitivo` | ADMIN. Apaga a conta de verdade. Usado pelo alunos e pelo administrativo para desfazer um cadastro que falhou |
 
 **administrativo-service**
 
@@ -69,7 +70,7 @@ O gateway tira o `/api` antes de repassar. Por exemplo, `GET /api/alunos` chega 
 | POST, PUT, DELETE | `/api/disciplinas`, `/api/turmas` e os `/{id}` | ADMIN |
 | POST, DELETE | `/api/turmas/{id}/atribuicoes`, `/api/turmas/{id}/atribuicoes/{atribuicao_id}` | ADMIN. O POST responde 422 se o professor não leciona a disciplina |
 
-Ao cadastrar um professor ou técnico, o administrativo chama o user-service para criar o login (perfil TEACHER ou ADMIN). Ao excluir, o login é desativado.
+Ao cadastrar um professor ou técnico, o administrativo chama o user-service para criar o login (perfil TEACHER ou ADMIN). Se o professor ou técnico não puder ser salvo depois disso, o administrativo apaga o login criado (`DELETE /usuarios/{id}/definitivo`) e responde 503, para não sobrar login sem cadastro. Ao excluir, o login é desativado.
 
 **alunos-service**
 
@@ -80,7 +81,7 @@ Ao cadastrar um professor ou técnico, o administrativo chama o user-service par
 | POST | `/api/alunos` | ADMIN |
 | PUT, DELETE | `/api/alunos/{id}` | ADMIN |
 
-Ao cadastrar um aluno, o alunos-service chama o user-service para criar o login (perfil STUDENT). Ao excluir, o login é desativado.
+Ao cadastrar um aluno, o alunos-service chama o user-service para criar o login (perfil STUDENT). Se o aluno não puder ser salvo depois disso, o alunos-service apaga o login criado (`DELETE /usuarios/{id}/definitivo`) e responde 503, para não sobrar login sem cadastro. Ao excluir, o login é desativado.
 
 **academico-service**
 
