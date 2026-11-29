@@ -65,3 +65,21 @@ def desativar_usuario(usuario_id: int, token: str):
     circuito_usuarios.registrar_sucesso()
     if resposta.status_code not in (204, 404):
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, "Erro ao desativar usuário no serviço de usuários")
+
+def remover_usuario(usuario_id: int, token: str):
+    try:
+        resposta = httpx.delete(
+            f"{settings.user_service_url}/usuarios/{usuario_id}/definitivo",
+            headers={"Authorization": f"Bearer {token}"},
+            timeout=TIMEOUT_SEGUNDOS,
+        )
+    except httpx.HTTPError as erro:
+        logger.error("Login órfão: não foi possível remover o usuário %s: %s", usuario_id, erro)
+        return
+
+    if resposta.status_code not in (204, 404):
+        logger.error(
+            "Login órfão: o user-service respondeu %s ao remover o usuário %s", resposta.status_code, usuario_id
+        )
+        return
+    logger.info("Cadastro desfeito: usuário %s removido do user-service", usuario_id)

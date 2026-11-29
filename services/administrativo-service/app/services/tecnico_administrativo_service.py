@@ -1,4 +1,5 @@
 from fastapi import HTTPException, status
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.clients import user_service_client
@@ -27,7 +28,14 @@ class TecnicoAdministrativoService:
             cargo=dados.cargo,
             contato=dados.contato,
         )
-        return self.tecnico_repository.salvar(tecnico)
+        try:
+            return self.tecnico_repository.salvar(tecnico)
+        except SQLAlchemyError:
+            self.tecnico_repository.db.rollback()
+            user_service_client.remover_usuario(usuario_id, token)
+            raise HTTPException(
+                status.HTTP_503_SERVICE_UNAVAILABLE, "Não foi possível salvar o técnico. Tente de novo"
+            )
 
     def atualizar(self, tecnico_id: int, dados: TecnicoUpdate) -> TecnicoAdministrativo:
         tecnico = self.buscar(tecnico_id)

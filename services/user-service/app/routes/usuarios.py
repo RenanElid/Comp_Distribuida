@@ -32,3 +32,7 @@ def atualizar_usuario(usuario_id: int, dados: UsuarioUpdate, db: Session = Depen
 @router.delete("/{usuario_id}", status_code=status.HTTP_204_NO_CONTENT)
 def desativar_usuario(usuario_id: int, db: Session = Depends(get_db)):
     UsuarioService(db).desativar(usuario_id)
+
+@router.delete("/{usuario_id}/definitivo", status_code=status.HTTP_204_NO_CONTENT)
+def remover_usuario(usuario_id: int, db: Session = Depends(get_db)):
+    UsuarioService(db).remover(usuario_id)

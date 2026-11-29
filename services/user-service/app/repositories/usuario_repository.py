@@ -29,3 +29,7 @@ class UsuarioRepository:
         self.db.commit()
         self.db.refresh(usuario)
         return usuario
+
+    def excluir(self, usuario: Usuario):
+        self.db.delete(usuario)
+        self.db.commit()

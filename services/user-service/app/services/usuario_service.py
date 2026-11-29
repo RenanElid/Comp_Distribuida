@@ -53,6 +53,10 @@ class UsuarioService:
 
         return self.usuario_repository.salvar(usuario)
 
+    def remover(self, usuario_id: int):
+        usuario = self.buscar(usuario_id)
+        self.usuario_repository.excluir(usuario)
+
     def desativar(self, usuario_id: int):
         usuario = self.buscar(usuario_id)
         usuario.ativo = False
