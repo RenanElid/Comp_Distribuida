@@ -40,6 +40,7 @@ Os eventos que viram notificação (`student.created`, `teacher.assigned`, `grad
 | `student.deleted` | alunos-service | Depois de excluir um aluno | academico-service | Apaga as matrículas do aluno (e as notas e frequências delas) |
 | `class.deleted` | administrativo-service | Depois de excluir uma turma | academico-service | Apaga as matrículas da turma (e as notas e frequências delas) |
 | `teacher.assigned` | administrativo-service | Depois de atribuir um professor a uma disciplina numa turma | comunicacao-service | Cria a notificação `PROFESSOR_ATRIBUIDO` para o professor |
+| `schedule.updated` | administrativo-service | Depois de criar ou remover um horário de aula | (sincronização, futuro) | — |
 | `grade.recorded` | academico-service | Depois de lançar uma nota | comunicacao-service | Cria a notificação `NOTA_LANCADA` para o responsável (ou o aluno) |
 | `attendance.recorded` | academico-service | Depois de registrar uma frequência | comunicacao-service | Cria a notificação `FREQUENCIA_REGISTRADA` para o responsável (ou o aluno) |
 
@@ -142,6 +143,27 @@ Publicado pelo administrativo-service (`atribuicao_service.py`).
 ```
 
 A notificação sai assim: `Você foi atribuído à disciplina História na turma 9o Ano A`.
+
+### schedule.updated
+
+Publicado pelo administrativo-service (`horario_service.py`). O campo `acao` diz se o horário foi `CRIADO` ou `REMOVIDO`.
+
+```json
+{
+  "tipo": "schedule.updated",
+  "ocorrido_em": "2026-11-28T21:05:33.118204+00:00",
+  "dados": {
+    "acao": "CRIADO",
+    "horario_id": 7,
+    "turma_id": 1,
+    "disciplina_id": 3,
+    "professor_id": 2,
+    "dia_semana": 1,
+    "hora_inicio": "07:00",
+    "hora_fim": "08:00"
+  }
+}
+```
 
 ### grade.recorded
 
