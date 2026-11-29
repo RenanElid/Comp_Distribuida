@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI
 from fastapi.responses import JSONResponse
+from prometheus_fastapi_instrumentator import Instrumentator
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -18,6 +19,7 @@ async def lifespan(_app: FastAPI):
     fechar_produtor()
 
 app = FastAPI(title="DistriSchool - Alunos Service", lifespan=lifespan)
+Instrumentator(excluded_handlers=["/health", "/metrics"]).instrument(app).expose(app, include_in_schema=False)
 app.include_router(alunos.router)
 
 @app.get("/health", tags=["Health"])
