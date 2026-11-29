@@ -2,9 +2,11 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.schemas.horario import HorarioResponse
 from app.schemas.professor import ProfessorCreate, ProfessorResponse, ProfessorUpdate
 from app.schemas.turma import AtribuicaoResponse
 from app.security import apenas_admin, usuario_logado
+from app.services.horario_service import HorarioService
 from app.services.professor_service import ProfessorService
 
 router = APIRouter(prefix="/professores", tags=["Professores"])
@@ -22,6 +24,12 @@ def buscar_professor(professor_id: int, db: Session = Depends(get_db)):
 )
 def listar_atribuicoes_do_professor(professor_id: int, db: Session = Depends(get_db)):
     return ProfessorService(db).listar_atribuicoes(professor_id)
+
+@router.get(
+    "/{professor_id}/horarios", response_model=list[HorarioResponse], dependencies=[Depends(usuario_logado)]
+)
+def listar_horarios_do_professor(professor_id: int, db: Session = Depends(get_db)):
+    return HorarioService(db).listar_do_professor(professor_id)
 
 @router.post("", response_model=ProfessorResponse, status_code=status.HTTP_201_CREATED)
 def criar_professor(dados: ProfessorCreate, usuario: dict = Depends(apenas_admin), db: Session = Depends(get_db)):

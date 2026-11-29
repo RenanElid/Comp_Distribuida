@@ -62,12 +62,15 @@ O gateway tira o `/api` antes de repassar. Por exemplo, `GET /api/alunos` chega 
 
 | Método | Rota | Quem pode |
 | --- | --- | --- |
-| GET | `/api/professores`, `/api/professores/{id}`, `/api/professores/{id}/atribuicoes` | logado |
+| GET | `/api/professores`, `/api/professores/{id}`, `/api/professores/{id}/atribuicoes`, `/api/professores/{id}/horarios` | logado |
 | POST, PUT, DELETE | `/api/professores`, `/api/professores/{id}` | ADMIN. O corpo aceita `disciplina_ids`: as disciplinas que o professor leciona. Tirar uma disciplina que ele ainda dá em alguma turma responde 409 |
 | GET, POST, PUT, DELETE | `/api/tecnicos`, `/api/tecnicos/{id}` | ADMIN |
-| GET | `/api/disciplinas`, `/api/disciplinas/{id}`, `/api/turmas?ano_letivo=`, `/api/turmas/{id}`, `/api/turmas/{id}/atribuicoes` | logado |
+| GET | `/api/disciplinas`, `/api/disciplinas/{id}`, `/api/turmas?ano_letivo=`, `/api/turmas/{id}`, `/api/turmas/{id}/atribuicoes`, `/api/turmas/{id}/horarios` | logado |
 | POST, PUT, DELETE | `/api/disciplinas`, `/api/turmas` e os `/{id}` | ADMIN |
 | POST, DELETE | `/api/turmas/{id}/atribuicoes`, `/api/turmas/{id}/atribuicoes/{atribuicao_id}` | ADMIN. O POST responde 422 se o professor não leciona a disciplina |
+| POST, DELETE | `/api/turmas/{id}/horarios`, `/api/turmas/{id}/horarios/{horario_id}` | ADMIN. O POST recebe `disciplina_id`, `dia_semana` (1 = segunda ... 6 = sábado), `hora_inicio` e `hora_fim`. Responde 422 se a disciplina não tem professor na turma ou se o horário sai do turno, e 409 se a turma ou o professor já têm aula nesse horário |
+
+Os turnos são MANHA (06:00 às 12:00), TARDE (12:00 às 18:00) e NOITE (18:00 às 23:00). Excluir a atribuição apaga os horários dela.
 
 Ao cadastrar um professor ou técnico, o administrativo chama o user-service para criar o login (perfil TEACHER ou ADMIN). Ao excluir, o login é desativado.
 
