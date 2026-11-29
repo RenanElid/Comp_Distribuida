@@ -4,13 +4,14 @@ from threading import Thread
 
 from fastapi import Depends, FastAPI
 from fastapi.responses import JSONResponse
+from prometheus_fastapi_instrumentator import Instrumentator
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.consumidor import parar_consumidor, rodar_consumidor
 from app.database import get_db
-from app.routes import notificacoes
+from app.routes import auditoria, notificacoes
 
 logging.basicConfig(level=logging.INFO)
 
@@ -29,7 +30,9 @@ async def lifespan(_app: FastAPI):
         thread_consumidor.join(timeout=5)
 
 app = FastAPI(title="DistriSchool - Comunicacao Service", lifespan=lifespan)
+Instrumentator(excluded_handlers=["/health", "/metrics"]).instrument(app).expose(app, include_in_schema=False)
 app.include_router(notificacoes.router)
+app.include_router(auditoria.router)
 
 @app.get("/health", tags=["Health"])
 def health(db: Session = Depends(get_db)):

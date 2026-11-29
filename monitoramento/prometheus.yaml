@@ -25,3 +25,25 @@ scrape_configs:
         replacement: '$1'
       - target_label: __address__
         replacement: blackbox-exporter:9115
+
+  - job_name: distrischool-servicos
+    metrics_path: /metrics
+    dns_sd_configs:
+      - names: [user-service]
+        type: A
+        port: 8001
+      - names: [administrativo-service]
+        type: A
+        port: 8002
+      - names: [alunos-service]
+        type: A
+        port: 8003
+      - names: [academico-service]
+        type: A
+        port: 8004
+      - names: [comunicacao-service]
+        type: A
+        port: 8005
+    relabel_configs:
+      - source_labels: [__meta_dns_name]
+        target_label: servico

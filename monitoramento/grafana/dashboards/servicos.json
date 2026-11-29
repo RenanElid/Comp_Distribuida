@@ -63,6 +63,66 @@
         "defaults": { "unit": "ms", "min": 0 },
         "overrides": []
       }
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Requisições por segundo",
+      "description": "Requisições atendidas por cada serviço, medidas pelo /metrics de cada API.",
+      "gridPos": { "x": 0, "y": 16, "w": 24, "h": 9 },
+      "datasource": { "type": "prometheus", "uid": "distrischool-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (servico) (rate(http_requests_total{job=\"distrischool-servicos\"}[1m]))",
+          "legendFormat": "{{servico}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "reqps", "min": 0 },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Tempo de resposta p95 das APIs",
+      "description": "95% das requisições de cada serviço terminaram abaixo deste tempo.",
+      "gridPos": { "x": 0, "y": 25, "w": 24, "h": 9 },
+      "datasource": { "type": "prometheus", "uid": "distrischool-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1000 * histogram_quantile(0.95, sum by (servico, le) (rate(http_request_duration_highr_seconds_bucket{job=\"distrischool-servicos\"}[5m])))",
+          "legendFormat": "{{servico}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "ms", "min": 0 },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Erros 5xx por segundo",
+      "description": "Respostas com erro do servidor em cada serviço.",
+      "gridPos": { "x": 0, "y": 34, "w": 24, "h": 9 },
+      "datasource": { "type": "prometheus", "uid": "distrischool-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (servico) (rate(http_requests_total{job=\"distrischool-servicos\", status=\"5xx\"}[5m]))",
+          "legendFormat": "{{servico}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "reqps", "min": 0 },
+        "overrides": []
+      }
     }
   ]
 }

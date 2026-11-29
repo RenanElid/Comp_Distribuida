@@ -16,3 +16,8 @@ def usuario_logado(credenciais: HTTPAuthorizationCredentials = Depends(bearer)) 
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Token inválido ou expirado")
     payload["token"] = credenciais.credentials
     return payload
+
+def apenas_admin(usuario: dict = Depends(usuario_logado)) -> dict:
+    if usuario["perfil"] != "ADMIN":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Acesso permitido apenas para ADMIN")
+    return usuario
