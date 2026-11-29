@@ -37,6 +37,7 @@ sql/
     V1__criar_notificacoes.sql
     V2__criar_eventos_processados.sql
     V3__adicionar_tipo_boas_vindas.sql
+    V4__criar_auditoria_logins.sql
 ```
 
 ## Ordem de execucao

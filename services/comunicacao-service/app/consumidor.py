@@ -6,11 +6,12 @@ from confluent_kafka import Consumer
 
 from app.config import settings
 from app.database import SessionLocal
+from app.services.auditoria_service import AuditoriaService
 from app.services.notificacao_service import NotificacaoService
 
 logger = logging.getLogger("consumidor")
 
-TOPICOS = ["grade.recorded", "attendance.recorded", "teacher.assigned", "student.created"]
+TOPICOS = ["grade.recorded", "attendance.recorded", "teacher.assigned", "student.created", "user.logged"]
 parar_consumidor = Event()
 
 def rodar_consumidor():
@@ -37,7 +38,10 @@ def rodar_consumidor():
             try:
                 evento = json.loads(mensagem.value())
                 with SessionLocal() as db:
-                    NotificacaoService(db).processar_evento(mensagem.topic(), evento)
+                    if mensagem.topic() == "user.logged":
+                        AuditoriaService(db).registrar_login(mensagem.topic(), evento)
+                    else:
+                        NotificacaoService(db).processar_evento(mensagem.topic(), evento)
             except Exception:
                 logger.exception("Falha ao processar mensagem do tópico %s", mensagem.topic())
     finally:

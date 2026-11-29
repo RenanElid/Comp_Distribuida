@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.consumidor import parar_consumidor, rodar_consumidor
 from app.database import get_db
-from app.routes import notificacoes
+from app.routes import auditoria, notificacoes
 
 logging.basicConfig(level=logging.INFO)
 
@@ -30,6 +30,7 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(title="DistriSchool - Comunicacao Service", lifespan=lifespan)
 app.include_router(notificacoes.router)
+app.include_router(auditoria.router)
 
 @app.get("/health", tags=["Health"])
 def health(db: Session = Depends(get_db)):
