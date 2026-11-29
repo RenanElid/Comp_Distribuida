@@ -21,6 +21,7 @@ sql/
     V6__seed_dados_ficticios.sql
     V7__acentos_nos_dados_ficticios.sql
     V8__criar_professor_disciplinas.sql
+    V9__criar_horarios.sql
   alunos-service/          banco: alunos_db
     V1__criar_alunos.sql
     V2__seed_alunos.sql
