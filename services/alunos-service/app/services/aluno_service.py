@@ -1,4 +1,5 @@
 from fastapi import HTTPException, status
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.clients import user_service_client
@@ -35,7 +36,12 @@ class AlunoService:
             contato=dados.contato,
             responsavel_usuario_id=dados.responsavel_usuario_id,
         )
-        aluno = self.aluno_repository.salvar(aluno)
+        try:
+            aluno = self.aluno_repository.salvar(aluno)
+        except SQLAlchemyError:
+            self.aluno_repository.db.rollback()
+            user_service_client.remover_usuario(usuario_id, token)
+            raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Não foi possível salvar o aluno. Tente de novo")
 
         publicar_evento(
             "student.created",

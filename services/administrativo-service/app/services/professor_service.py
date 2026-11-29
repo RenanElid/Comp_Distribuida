@@ -1,4 +1,5 @@
 from fastapi import HTTPException, status
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.clients import user_service_client
@@ -43,7 +44,14 @@ class ProfessorService:
             contato=dados.contato,
             disciplinas=disciplinas,
         )
-        return self.professor_repository.salvar(professor)
+        try:
+            return self.professor_repository.salvar(professor)
+        except SQLAlchemyError:
+            self.professor_repository.db.rollback()
+            user_service_client.remover_usuario(usuario_id, token)
+            raise HTTPException(
+                status.HTTP_503_SERVICE_UNAVAILABLE, "Não foi possível salvar o professor. Tente de novo"
+            )
 
     def atualizar(self, professor_id: int, dados: ProfessorUpdate) -> Professor:
         professor = self.buscar(professor_id)
