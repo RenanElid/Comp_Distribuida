@@ -11,10 +11,10 @@ Existem duas formas. As duas usam a porta 3000, então rode uma ou a outra.
 Na raiz do repositório:
 
 ```
-docker compose --profile comunicacao up -d --build
+docker compose up -d --build
 ```
 
-Abra http://localhost:3000. O `--profile comunicacao` sobe também o serviço de notificações (sem ele, a página de notificações mostra "indisponível"). O `--build` é necessário sempre que o código mudar, senão o Docker reaproveita a imagem antiga.
+Abra http://localhost:3000. O serviço de notificações sobe junto. O `--build` é necessário sempre que o código mudar, senão o Docker reaproveita a imagem antiga.
 
 ### 2. Em modo de desenvolvimento (recarrega ao salvar)
 
@@ -54,10 +54,16 @@ Senha de todos: `Senha@123`.
 | Rota | Tela | Quem vê |
 | --- | --- | --- |
 | `/login` | Login | Todos |
-| `/` | Início | Todos |
-| `/alunos`, `/alunos/novo`, `/alunos/:id` | Lista, cadastro e edição de alunos | ADMIN edita; TEACHER só consulta |
-| `/professores` | Lista de professores | ADMIN e TEACHER |
-| `/turmas`, `/turmas/:id` | Turmas, disciplinas e matrículas | ADMIN e TEACHER |
+| `/esqueci-senha`, `/redefinir-senha?token=` | Recuperação de senha (o link chega por email) | Todos, sem login |
+| `/verificar-email?token=` | Confirma o email (o link é pedido na página inicial) | Todos, sem login |
+| `/` | Início, com os totais de alunos, professores, turmas e disciplinas | Todos (totais só para ADMIN e TEACHER) |
+| `/alunos`, `/alunos/novo`, `/alunos/:id` | Lista com exportação CSV/PDF, cadastro e edição de alunos | ADMIN edita; TEACHER só consulta |
+| `/alunos/:id/historico` | Histórico escolar: notas e presença de todas as turmas do aluno, com exportação | ADMIN e TEACHER |
+| `/professores`, `/professores/novo`, `/professores/:id` | Lista, cadastro e edição de professores, com as turmas de cada um | ADMIN edita; TEACHER só consulta |
+| `/turmas`, `/turmas/:id` | Turmas, professores por disciplina (atribuição) e matrículas | ADMIN edita; TEACHER matricula |
+| `/turmas/:id/chamada` | Chamada da turma inteira num dia | ADMIN e TEACHER |
+| `/disciplinas` | Cadastro de disciplinas | ADMIN edita; TEACHER só consulta |
+| `/relatorios?turma_id=` | Relatório da turma: frequência (destaca abaixo de 75%) e médias por disciplina, com exportação | ADMIN e TEACHER |
 | `/matriculas/:id` | Notas e frequência do aluno na turma | ADMIN e TEACHER lançam |
 | `/notificacoes` | Notificações do usuário logado | Todos |
 
@@ -65,12 +71,20 @@ STUDENT e PARENT veem apenas Início e Notificações. Qualquer outra rota leva 
 
 As permissões no frontend só escondem botões e menus. Quem bloqueia de verdade é o backend.
 
+## Emails de teste (Mailpit)
+
+Os emails de recuperação de senha e de verificação vão para o Mailpit, uma caixa de entrada de teste que sobe junto com o Docker Compose.
+
+1. Na tela de login, clique em "Esqueci minha senha" e informe o email.
+2. Abra http://localhost:8025, clique no email "Recuperação de senha" e no link.
+3. Crie a nova senha. O link vale por 1 hora e só pode ser usado uma vez.
+
 ## Resiliência
 
 - Se um serviço cai, só a parte da tela que depende dele mostra um aviso. O resto continua funcionando.
 - Toda requisição tem limite de 15 segundos. Em gravações (POST, PATCH, DELETE), o aviso de tempo esgotado diz para conferir antes de tentar de novo, porque o backend pode ter gravado mesmo assim. Nota não pode ser editada nem excluída, então tentar de novo às cegas pode duplicar a nota.
 - O contador de notificações no menu atualiza a cada 30 segundos. Se o serviço de notificações estiver fora, o contador apenas some.
-- Se o `comunicacao-service` estiver parado ou não tiver sido iniciado (ele só sobe com `--profile comunicacao`), a página de notificações mostra "Serviço de notificações indisponível no momento" e o contador some.
+- Se o `comunicacao-service` estiver indisponível, a página de notificações mostra "Serviço de notificações indisponível no momento" e o contador some.
 
 ## Estrutura de pastas
 

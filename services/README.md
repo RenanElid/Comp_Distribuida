@@ -63,11 +63,11 @@ O gateway tira o `/api` antes de repassar. Por exemplo, `GET /api/alunos` chega 
 | Método | Rota | Quem pode |
 | --- | --- | --- |
 | GET | `/api/professores`, `/api/professores/{id}`, `/api/professores/{id}/atribuicoes` | logado |
-| POST, PUT, DELETE | `/api/professores`, `/api/professores/{id}` | ADMIN |
+| POST, PUT, DELETE | `/api/professores`, `/api/professores/{id}` | ADMIN. O corpo aceita `disciplina_ids`: as disciplinas que o professor leciona. Tirar uma disciplina que ele ainda dá em alguma turma responde 409 |
 | GET, POST, PUT, DELETE | `/api/tecnicos`, `/api/tecnicos/{id}` | ADMIN |
 | GET | `/api/disciplinas`, `/api/disciplinas/{id}`, `/api/turmas?ano_letivo=`, `/api/turmas/{id}`, `/api/turmas/{id}/atribuicoes` | logado |
 | POST, PUT, DELETE | `/api/disciplinas`, `/api/turmas` e os `/{id}` | ADMIN |
-| POST, DELETE | `/api/turmas/{id}/atribuicoes`, `/api/turmas/{id}/atribuicoes/{atribuicao_id}` | ADMIN |
+| POST, DELETE | `/api/turmas/{id}/atribuicoes`, `/api/turmas/{id}/atribuicoes/{atribuicao_id}` | ADMIN. O POST responde 422 se o professor não leciona a disciplina |
 
 Ao cadastrar um professor ou técnico, o administrativo chama o user-service para criar o login (perfil TEACHER ou ADMIN). Ao excluir, o login é desativado.
 
@@ -95,6 +95,10 @@ Todas as rotas do acadêmico são para ADMIN ou TEACHER.
 | GET | `/api/notas?matricula_id=&disciplina_id=` | Lista as notas da matrícula, com a média calculada na hora. Com `disciplina_id`, a média é só daquela disciplina |
 | POST | `/api/frequencias` | Registra a frequência de um dia (`PRESENTE`, `FALTA` ou `ATRASO`) |
 | GET | `/api/frequencias?matricula_id=` | Lista a frequência da matrícula |
+| GET | `/api/frequencias/chamada?turma_id=&data=` | Frequências já registradas da turma naquele dia |
+| POST | `/api/frequencias/chamada` | Chamada da turma inteira: `{turma_id, data, registros: [{matricula_id, situacao}]}`. Quem já tem registro no dia é pulado e volta em `ja_registradas`, então reenviar a mesma chamada não duplica nada |
+| GET | `/api/frequencias/resumo?turma_id=` | Por matrícula: dias registrados, presenças, atrasos, faltas e percentual de presença ((presenças + atrasos) ÷ dias) |
+| GET | `/api/notas/resumo?turma_id=` | Por matrícula e disciplina: quantidade de notas e média |
 
 **comunicacao-service**
 
@@ -156,9 +160,9 @@ Retry e circuit breaker nas chamadas HTTP ficam para a etapa das semanas 5 e 6. 
 
 ## Variáveis de ambiente
 
-Cada serviço tem o seu `services/<serviço>/.env`, que o `compose.yaml` carrega (`env_file`). O modelo é o `.env.example` da mesma pasta. Os endereços usam o nome do container (`db-alunos`, `kafka`, `user-service`...), não `localhost`.
+O Compose carrega o `.env.example` de cada serviço e aplica as configurações de `services/<serviço>/.env` quando esse arquivo existe. Os modelos leem as credenciais do ambiente do Compose, com valores padrão para a demonstração local. Os endereços usam o nome do container (`db-alunos`, `kafka`, `user-service`...), não `localhost`.
 
-O `JWT_SECRET` tem que ser **igual nos 4 serviços**. A senha dentro do `DATABASE_URL` é a mesma do `POSTGRES_PASSWORD` do `.env` da raiz.
+O `JWT_SECRET` tem que ser **igual nos 5 serviços**. A senha dentro do `DATABASE_URL` é a mesma do `POSTGRES_PASSWORD` do `.env` da raiz.
 
 **user-service**
 
