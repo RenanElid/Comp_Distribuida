@@ -35,7 +35,7 @@ Os eventos que viram notificação (`student.created`, `teacher.assigned`, `grad
 
 | Evento | Quem publica | Quando | Quem consome | O que o consumidor faz |
 |---|---|---|---|---|
-| `user.logged` | user-service | Depois de um login válido | (auditoria, futuro) | — |
+| `user.logged` | user-service | Depois de um login válido | comunicacao-service | Grava o login na tabela `auditoria_logins` |
 | `student.created` | alunos-service | Depois de cadastrar um aluno | comunicacao-service | Cria a notificação `BOAS_VINDAS` para o aluno |
 | `student.deleted` | alunos-service | Depois de excluir um aluno | academico-service | Apaga as matrículas do aluno (e as notas e frequências delas) |
 | `class.deleted` | administrativo-service | Depois de excluir uma turma | academico-service | Apaga as matrículas da turma (e as notas e frequências delas) |
@@ -56,7 +56,8 @@ Os eventos que viram notificação (`student.created`, `teacher.assigned`, `grad
 ## O consumidor do comunicacao
 
 - Fica em `services/comunicacao-service/app/consumidor.py`.
-- Lê os tópicos `grade.recorded`, `attendance.recorded` e `teacher.assigned` com o grupo `comunicacao-service`, a partir do evento mais antigo que ainda não leu.
+- Lê os tópicos `grade.recorded`, `attendance.recorded`, `teacher.assigned`, `student.created` e `user.logged` com o grupo `comunicacao-service`, a partir do evento mais antigo que ainda não leu.
+- O `user.logged` não vira notificação: vai para a auditoria (`auditoria_service.py`), que grava o login em `auditoria_logins` com o mesmo controle de `eventos_processados`.
 - Para cada evento, grava a notificação para o `destinatario_usuario_id` e grava o `evento_id` na tabela `eventos_processados`, na mesma transação.
 - Se o `evento_id` já está em `eventos_processados`, o evento é ignorado. Assim, ler o mesmo evento duas vezes não cria notificação repetida.
 - Evento sem `evento_id` (dos que foram publicados antes dessa mudança) é ignorado. Evento com `destinatario_usuario_id: null` é marcado como processado, mas não gera notificação.
@@ -76,6 +77,8 @@ Publicado pelo user-service (`auth_service.py`).
   "dados": { "usuario_id": 1, "perfil": "ADMIN" }
 }
 ```
+
+Consumido pelo comunicacao-service, que grava o login em `auditoria_logins`. Os logins aparecem em `GET /api/auditoria/logins` (só ADMIN).
 
 ### student.created
 

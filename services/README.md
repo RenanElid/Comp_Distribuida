@@ -111,6 +111,16 @@ Qualquer usuário logado. Cada um vê e marca só as próprias notificações.
 
 As notificações nascem dos eventos `grade.recorded`, `attendance.recorded` e `teacher.assigned`, para o `destinatario_usuario_id` que vem no evento (veja [docs/eventos.md](../docs/eventos.md)).
 
+Auditoria de login, só ADMIN. Cada login válido publica `user.logged`, e o comunicacao grava o login na tabela `auditoria_logins`:
+
+| Método | Rota | O que faz |
+| --- | --- | --- |
+| GET | `/api/auditoria/logins?usuario_id=&pagina=&tamanho=` | Lista os logins, do mais novo para o mais antigo. `usuario_id` filtra por usuário |
+
+**Métricas (todos os serviços)**
+
+Cada serviço expõe `GET /metrics` no formato do Prometheus: quantidade de requisições, tempo de resposta e códigos HTTP por rota. As rotas `/health` e `/metrics` ficam fora da contagem. O `/metrics` não passa pelo gateway: só o Prometheus, dentro da rede do Docker, consulta. O painel do Grafana usa essas métricas nos gráficos de requisições por segundo, p95 e erros 5xx.
+
 Exemplos (com o `TOKEN` do login, como no [README.md da raiz](../README.md)):
 
 ```bash
