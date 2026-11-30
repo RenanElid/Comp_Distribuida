@@ -62,6 +62,44 @@ export function excluirAluno(id) {
 
 // PARENT users for the "Responsável" field. GET /usuarios is ADMIN only, like the student form itself.
 // One page of 100 is enough for the project; the route has no search by name.
+// ADMIN only. Student documents (PDF, JPG or PNG up to 5 MB), stored encrypted by the alunos-service
+export function listarDocumentosDoAluno(alunoId) {
+  return requisicao(`/alunos/${alunoId}/documentos`);
+}
+
+export function enviarDocumentoDoAluno(alunoId, arquivo) {
+  const formulario = new FormData();
+  formulario.append('arquivo', arquivo);
+  return requisicao(`/alunos/${alunoId}/documentos`, { metodo: 'POST', corpo: formulario });
+}
+
+// Returns a Blob; the page turns it into a download
+export function baixarDocumentoDoAluno(alunoId, documentoId) {
+  return requisicao(`/alunos/${alunoId}/documentos/${documentoId}/arquivo`, { comoArquivo: true });
+}
+
+export function excluirDocumentoDoAluno(alunoId, documentoId) {
+  return requisicao(`/alunos/${alunoId}/documentos/${documentoId}`, { metodo: 'DELETE' });
+}
+
+// ADMIN only. Every page of users, to show the email instead of the id (e.g. in the login audit)
+export async function listarTodosUsuarios() {
+  const TAMANHO_MAXIMO = 100;
+  const primeira = await requisicao('/usuarios', { params: { pagina: 1, tamanho: TAMANHO_MAXIMO } });
+  const totalPaginas = Math.ceil(primeira.total / TAMANHO_MAXIMO);
+  const restantes = await Promise.all(
+    Array.from({ length: Math.max(totalPaginas - 1, 0) }, (_, i) =>
+      requisicao('/usuarios', { params: { pagina: i + 2, tamanho: TAMANHO_MAXIMO } })
+    )
+  );
+  return [primeira, ...restantes].flatMap((pagina) => pagina.itens);
+}
+
+// ADMIN only. Filled by the comunicacao-service from the user.logged events, newest first
+export function listarLoginsAuditoria({ usuario_id, pagina, tamanho }) {
+  return requisicao('/auditoria/logins', { params: { usuario_id, pagina, tamanho } });
+}
+
 export async function listarResponsaveis() {
   const pagina = await requisicao('/usuarios', { params: { perfil: 'PARENT', tamanho: 100 } });
   return pagina.itens.filter((usuario) => usuario.ativo);
@@ -137,6 +175,24 @@ export function atribuirProfessor(turmaId, disciplina_id, professor_id) {
 
 export function removerAtribuicao(turmaId, atribuicaoId) {
   return requisicao(`/turmas/${turmaId}/atribuicoes/${atribuicaoId}`, { metodo: 'DELETE' });
+}
+
+// Weekly schedule. dia_semana: 1 = Monday ... 6 = Saturday; hours come back as "07:00:00"
+export function listarHorariosDaTurma(turmaId) {
+  return requisicao(`/turmas/${turmaId}/horarios`);
+}
+
+// 422: subject without a teacher in the class or outside the class shift; 409: class or teacher already busy
+export function criarHorario(turmaId, dados) {
+  return requisicao(`/turmas/${turmaId}/horarios`, { metodo: 'POST', corpo: dados });
+}
+
+export function removerHorario(turmaId, horarioId) {
+  return requisicao(`/turmas/${turmaId}/horarios/${horarioId}`, { metodo: 'DELETE' });
+}
+
+export function listarHorariosDoProfessor(professorId) {
+  return requisicao(`/professores/${professorId}/horarios`);
 }
 
 export function listarDisciplinas() {

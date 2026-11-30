@@ -32,7 +32,8 @@ import useCarregamento from '../hooks/useCarregamento';
 import AlertaErro from './AlertaErro';
 
 // "Who teaches what" in a class. Three independent loads: a missing name shows as "#id".
-export default function AtribuicoesDaTurma({ turmaId, podeEditar }) {
+// aoAlterar: called after adding or removing, so the page can reload what depends on the assignments
+export default function AtribuicoesDaTurma({ turmaId, podeEditar, aoAlterar }) {
   const atribuicoes = useCarregamento(() => listarAtribuicoesDaTurma(turmaId), [turmaId]);
   const disciplinas = useCarregamento(listarDisciplinas, []);
   const professores = useCarregamento(listarProfessores, []);
@@ -104,6 +105,7 @@ export default function AtribuicoesDaTurma({ turmaId, podeEditar }) {
     } finally {
       setEnviando(false);
       atribuicoes.recarregar();
+      aoAlterar?.();
     }
   }
 
@@ -118,6 +120,7 @@ export default function AtribuicoesDaTurma({ turmaId, podeEditar }) {
     } finally {
       setEnviando(false);
       atribuicoes.recarregar();
+      aoAlterar?.();
     }
   }
 
@@ -244,7 +247,7 @@ export default function AtribuicoesDaTurma({ turmaId, podeEditar }) {
           <DialogContentText>
             {aRemover &&
               `${nomeProfessor(aRemover.professor_id)} deixará de dar ${nomeDisciplina(aRemover.disciplina_id)} nesta turma.`}{' '}
-            As notas já lançadas nesta disciplina continuam.
+            As aulas dessa disciplina saem do horário semanal; as notas já lançadas continuam.
           </DialogContentText>
         </DialogContent>
         <DialogActions>

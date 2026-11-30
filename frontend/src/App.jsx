@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './componentes/Layout';
 import RotaProtegida from './componentes/RotaProtegida';
 import AlunoForm from './paginas/AlunoForm';
+import Auditoria from './paginas/Auditoria';
 import Chamada from './paginas/Chamada';
 import Disciplinas from './paginas/Disciplinas';
 import EsqueciSenha from './paginas/EsqueciSenha';
@@ -14,6 +15,7 @@ import Notificacoes from './paginas/Notificacoes';
 import ProfessorForm from './paginas/ProfessorForm';
 import RedefinirSenha from './paginas/RedefinirSenha';
 import Relatorios from './paginas/Relatorios';
+import Privacidade from './paginas/Privacidade';
 import Professores from './paginas/Professores';
 import TurmaDetalhe from './paginas/TurmaDetalhe';
 import Turmas from './paginas/Turmas';
@@ -27,6 +29,7 @@ export default function App() {
       <Route path="/esqueci-senha" element={<EsqueciSenha />} />
       <Route path="/redefinir-senha" element={<RedefinirSenha />} />
       <Route path="/verificar-email" element={<VerificarEmail />} />
+      <Route path="/privacidade" element={<Privacidade />} />
       <Route element={<RotaProtegida />}>
         <Route element={<Layout />}>
           <Route path="/" element={<Inicio />} />
@@ -45,6 +48,7 @@ export default function App() {
           <Route path="/relatorios" element={<Relatorios />} />
           <Route path="/matriculas/:id" element={<MatriculaDetalhe />} />
           <Route path="/notificacoes" element={<Notificacoes />} />
+          <Route path="/auditoria" element={<Auditoria />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

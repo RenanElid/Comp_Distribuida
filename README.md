@@ -31,7 +31,7 @@ docker compose ps -a
 
 Abra o sistema em http://localhost:3000. O Compose inicia a comunicação, o Mailpit e o monitoramento junto com a aplicação. Depois de alterar o código, use `docker compose up -d --build` para reconstruir as imagens.
 
-Os valores padrão atendem à demonstração local. Para personalizar as credenciais antes da primeira subida, copie `.env.example` para `.env` na raiz e ajuste `POSTGRES_PASSWORD`, `JWT_SECRET` e `GRAFANA_ADMIN_PASSWORD`. Use uma senha de banco segura para URLs (por exemplo, letras, números, hífen e sublinhado). Configurações existentes em `services/<serviço>/.env` têm precedência sobre os modelos dos serviços. Mantenha a senha do banco e a chave JWT consistentes entre eles ao reutilizar uma instalação.
+Os valores padrão atendem à demonstração local. Para personalizar as credenciais antes da primeira subida, copie `.env.example` para `.env` na raiz e ajuste `POSTGRES_PASSWORD`, `JWT_SECRET`, `DOCUMENTOS_CHAVE` e `GRAFANA_ADMIN_PASSWORD`. Use uma senha de banco segura para URLs (por exemplo, letras, números, hífen e sublinhado). Configurações existentes em `services/<serviço>/.env` têm precedência sobre os modelos dos serviços. Mantenha a senha do banco e a chave JWT consistentes entre eles ao reutilizar uma instalação.
 
 O gateway, o frontend, os 5 serviços, os 5 bancos e o Kafka devem aparecer como `healthy`. Os 5 `flyway-...` aparecem como `Exited (0)`: eles criam as tabelas e terminam.
 

@@ -1,6 +1,7 @@
 // Shared by every "Exportar" button. colunas: [{ titulo: 'Nome', valor: (linha) => linha.nome }]
 
-function baixar(conteudo, tipo, nomeArquivo) {
+// Also used for the student documents (conteudo is then the Blob that came from the API)
+export function baixarArquivo(conteudo, tipo, nomeArquivo) {
   const url = URL.createObjectURL(new Blob([conteudo], { type: tipo }));
   const link = document.createElement('a');
   link.href = url;
@@ -18,7 +19,7 @@ export function exportarCsv(nomeArquivo, colunas, linhas) {
   const escapar = (texto) => (/[";\n\r]/.test(texto) ? `"${texto.replace(/"/g, '""')}"` : texto);
   const cabecalho = colunas.map((coluna) => escapar(coluna.titulo)).join(';');
   const corpo = montarCelulas(linhas, colunas).map((celulas) => celulas.map(escapar).join(';'));
-  baixar('﻿' + [cabecalho, ...corpo].join('\r\n'), 'text/csv;charset=utf-8', `${nomeArquivo}.csv`);
+  baixarArquivo('﻿' + [cabecalho, ...corpo].join('\r\n'), 'text/csv;charset=utf-8', `${nomeArquivo}.csv`);
 }
 
 // jsPDF is loaded only when someone exports, so it does not weigh on the first page load

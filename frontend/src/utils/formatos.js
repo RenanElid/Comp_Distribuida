@@ -12,6 +12,14 @@ export const SITUACOES = {
   FALTA: { rotulo: 'Falta', cor: 'error' },
 };
 
+// Same numbering as the backend (horarios.dia_semana)
+export const DIAS_SEMANA = { 1: 'Segunda', 2: 'Terça', 3: 'Quarta', 4: 'Quinta', 5: 'Sexta', 6: 'Sábado' };
+
+// "07:00:00" -> "07:00"
+export function formatarHora(hora) {
+  return hora.slice(0, 5);
+}
+
 export const NOMES_TURNO = { MANHA: 'Manhã', TARDE: 'Tarde', NOITE: 'Noite' };
 
 // 8.5 -> "8,5"

@@ -64,6 +64,15 @@ export default function Login() {
         <LinkMui component={Link} to="/esqueci-senha" sx={{ display: 'block', mt: 2, textAlign: 'center' }}>
           Esqueci minha senha
         </LinkMui>
+        <LinkMui
+          component={Link}
+          to="/privacidade"
+          variant="body2"
+          color="text.secondary"
+          sx={{ display: 'block', mt: 1, textAlign: 'center' }}
+        >
+          Aviso de privacidade
+        </LinkMui>
       </Paper>
     </Box>
   );

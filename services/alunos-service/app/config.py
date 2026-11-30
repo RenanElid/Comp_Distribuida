@@ -7,5 +7,6 @@ class Settings(BaseSettings):
     jwt_secret: str
     user_service_url: str = "http://localhost:8001"
     kafka_bootstrap_servers: str | None = None
+    documentos_chave: str
 
 settings = Settings()

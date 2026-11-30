@@ -36,6 +36,7 @@ import {
 import AlertaErro from '../componentes/AlertaErro';
 import AtribuicoesDaTurma from '../componentes/AtribuicoesDaTurma';
 import BotoesExportar from '../componentes/BotoesExportar';
+import HorariosDaTurma from '../componentes/HorariosDaTurma';
 import TurmaDialog from '../componentes/TurmaDialog';
 import { useAuth } from '../contexto/AuthContext';
 import useCarregamento from '../hooks/useCarregamento';
@@ -99,6 +100,7 @@ export default function TurmaDetalhe() {
   const [editandoTurma, setEditandoTurma] = useState(false);
   const [excluindoTurma, setExcluindoTurma] = useState(false);
   const [erroExportacao, setErroExportacao] = useState(null);
+  const [versaoAtribuicoes, setVersaoAtribuicoes] = useState(0);
 
   const alunosPorId = useMemo(() => new Map((alunos.dados ?? []).map((a) => [a.id, a])), [alunos.dados]);
 
@@ -250,7 +252,13 @@ export default function TurmaDetalhe() {
         </Alert>
       )}
 
-      <AtribuicoesDaTurma turmaId={id} podeEditar={podeEditarTurma} />
+      <AtribuicoesDaTurma
+        turmaId={id}
+        podeEditar={podeEditarTurma}
+        aoAlterar={() => setVersaoAtribuicoes((atual) => atual + 1)}
+      />
+
+      <HorariosDaTurma turmaId={id} turma={turma.dados} podeEditar={podeEditarTurma} versao={versaoAtribuicoes} />
 
       <Stack direction="row" sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 1, mb: 1 }}>
         <Typography variant="h6" sx={{ flexGrow: 1 }}>

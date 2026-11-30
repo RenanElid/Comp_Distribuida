@@ -83,8 +83,14 @@ Ao cadastrar um professor ou técnico, o administrativo chama o user-service par
 | GET | `/api/alunos/{id}` | ADMIN, TEACHER |
 | POST | `/api/alunos` | ADMIN |
 | PUT, DELETE | `/api/alunos/{id}` | ADMIN |
+| GET | `/api/alunos/{id}/documentos` | ADMIN |
+| POST | `/api/alunos/{id}/documentos` (multipart, campo `arquivo`) | ADMIN |
+| GET | `/api/alunos/{id}/documentos/{documento_id}/arquivo` | ADMIN |
+| DELETE | `/api/alunos/{id}/documentos/{documento_id}` | ADMIN |
 
 Ao cadastrar um aluno, o alunos-service chama o user-service para criar o login (perfil STUDENT). Se o aluno não puder ser salvo depois disso, o alunos-service apaga o login criado (`DELETE /usuarios/{id}/definitivo`) e responde 503, para não sobrar login sem cadastro. Ao excluir, o login é desativado.
+
+Documentos do aluno: aceita PDF, JPG ou PNG de até 5 MB. O tipo é conferido pelos primeiros bytes do arquivo, não pela extensão (422 se não for um dos três, 413 se passar de 5 MB). O arquivo é gravado criptografado (Fernet: AES-128-CBC + HMAC-SHA256) com a chave `DOCUMENTOS_CHAVE`, então uma cópia do banco sozinha não abre os documentos. Só o ADMIN acessa: professor não precisa dos documentos pessoais do aluno (LGPD, necessidade). Ao excluir o aluno, os documentos dele são apagados junto (`ON DELETE CASCADE`).
 
 **academico-service**
 
@@ -205,6 +211,7 @@ O `JWT_SECRET` tem que ser **igual nos 5 serviços**. A senha dentro do `DATABAS
 | `JWT_SECRET` | a mesma chave dos outros serviços |
 | `USER_SERVICE_URL` | `http://user-service:8001` |
 | `KAFKA_BOOTSTRAP_SERVERS` | `kafka:19092` |
+| `DOCUMENTOS_CHAVE` | chave Fernet que cifra os documentos. O padrão serve só para a demonstração; para gerar outra: `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`. Trocar a chave impede abrir os documentos já gravados |
 
 **academico-service**
 

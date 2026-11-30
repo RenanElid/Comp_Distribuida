@@ -27,6 +27,7 @@ sql/
     V2__seed_alunos.sql
     V3__adicionar_responsavel_em_alunos.sql
     V4__seed_responsavel.sql
+    V5__criar_documentos_aluno.sql
   academico-service/       banco: academico_db
     V1__criar_matriculas.sql
     V2__criar_notas.sql
