@@ -9,14 +9,16 @@ import {
   Divider,
   Drawer,
   IconButton,
+  Link as LinkMui,
   List,
   ListItemButton,
   ListItemText,
   SvgIcon,
   Toolbar,
+  Tooltip,
   Typography,
 } from '@mui/material';
-import { NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../contexto/AuthContext';
 import useNaoLidas from '../hooks/useNaoLidas';
 import { NOMES_PERFIL, temAcessoAoPainel } from '../utils/permissoes';
@@ -29,6 +31,7 @@ const ITENS_MENU = [
   { rotulo: 'Turmas', caminho: '/turmas', apenasPainel: true },
   { rotulo: 'Disciplinas', caminho: '/disciplinas', apenasPainel: true },
   { rotulo: 'Relatórios', caminho: '/relatorios', apenasPainel: true },
+  { rotulo: 'Auditoria', caminho: '/auditoria', apenasAdmin: true },
   { rotulo: 'Notificações', caminho: '/notificacoes', mostrarNaoLidas: true },
 ];
 
@@ -59,7 +62,9 @@ export default function Layout() {
   const naoLidas = useNaoLidas();
   const [gavetaAberta, setGavetaAberta] = useState(false);
   const painelCompleto = temAcessoAoPainel(usuario.perfil);
-  const itensVisiveis = ITENS_MENU.filter((item) => painelCompleto || !item.apenasPainel);
+  const itensVisiveis = ITENS_MENU.filter(
+    (item) => (painelCompleto || !item.apenasPainel) && (usuario.perfil === 'ADMIN' || !item.apenasAdmin)
+  );
 
   return (
     <>
@@ -94,10 +99,13 @@ export default function Layout() {
             ))}
           </Box>
           <Box sx={{ flexGrow: 1 }} />
-          <Typography variant="body2" sx={{ display: { xs: 'none', md: 'block' } }}>
+          {/* Between lg and xl the full menu takes the space, so the email moves to the chip tooltip */}
+          <Typography variant="body2" sx={{ display: { xs: 'none', md: 'block', lg: 'none', xl: 'block' } }}>
             {usuario.email}
           </Typography>
-          <Chip label={NOMES_PERFIL[usuario.perfil]} size="small" sx={{ bgcolor: 'white' }} />
+          <Tooltip title={usuario.email}>
+            <Chip label={NOMES_PERFIL[usuario.perfil]} size="small" sx={{ bgcolor: 'white' }} />
+          </Tooltip>
           <Button color="inherit" onClick={sair} sx={{ display: { xs: 'none', sm: 'inline-flex' } }}>
             Sair
           </Button>
@@ -139,6 +147,11 @@ export default function Layout() {
       <Container sx={{ py: 3, px: { xs: 2, sm: 3 } }}>
         <Outlet />
       </Container>
+      <Box component="footer" sx={{ textAlign: 'center', pb: 3 }}>
+        <LinkMui component={Link} to="/privacidade" variant="body2" color="text.secondary">
+          Aviso de privacidade (LGPD)
+        </LinkMui>
+      </Box>
     </>
   );
 }

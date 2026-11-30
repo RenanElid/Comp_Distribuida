@@ -97,9 +97,15 @@ function montarUrl(caminho, params) {
   return url;
 }
 
-export async function requisicao(caminho, { metodo = 'GET', corpo, params, autenticado = true } = {}) {
+// corpo: plain object (sent as JSON) or FormData (file upload; the browser sets the multipart Content-Type).
+// comoArquivo: return the response as a Blob (file download) instead of parsing JSON.
+export async function requisicao(
+  caminho,
+  { metodo = 'GET', corpo, params, autenticado = true, comoArquivo = false } = {}
+) {
+  const ehFormulario = corpo instanceof FormData;
   const headers = {};
-  if (corpo !== undefined) headers['Content-Type'] = 'application/json';
+  if (corpo !== undefined && !ehFormulario) headers['Content-Type'] = 'application/json';
   const token = lerToken();
   if (autenticado && token) headers.Authorization = `Bearer ${token}`;
 
@@ -108,14 +114,17 @@ export async function requisicao(caminho, { metodo = 'GET', corpo, params, auten
     resposta = await fetch(montarUrl(caminho, params), {
       method: metodo,
       headers,
-      body: corpo !== undefined ? JSON.stringify(corpo) : undefined,
+      body: corpo === undefined || ehFormulario ? corpo : JSON.stringify(corpo),
       signal: AbortSignal.timeout(TEMPO_LIMITE_MS),
     });
   } catch (erro) {
     if (erro.name === 'TimeoutError') {
       // On a write the backend may have saved it before the timeout; retrying blindly could duplicate a grade
       if (metodo !== 'GET') {
-        throw new ErroApi(0, 'O servidor demorou para responder e não sabemos se a operação foi gravada. Confira antes de tentar de novo.');
+        throw new ErroApi(
+          0,
+          'O servidor demorou para responder e não sabemos se a operação foi gravada. Confira antes de tentar de novo.'
+        );
       }
       throw new ErroApi(0, 'O servidor demorou para responder. Tente novamente.');
     }
@@ -124,6 +133,7 @@ export async function requisicao(caminho, { metodo = 'GET', corpo, params, auten
   }
 
   if (resposta.status === 204) return null;
+  if (resposta.ok && comoArquivo) return resposta.blob();
 
   const texto = await resposta.text();
   let dados = null;

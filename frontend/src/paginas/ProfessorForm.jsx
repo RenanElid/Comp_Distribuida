@@ -30,6 +30,7 @@ import {
   listarTurmas,
 } from '../api/endpoints';
 import AlertaErro from '../componentes/AlertaErro';
+import HorariosDoProfessor from '../componentes/HorariosDoProfessor';
 import { useAuth } from '../contexto/AuthContext';
 import useCarregamento from '../hooks/useCarregamento';
 import { podeEditarCadastros } from '../utils/permissoes';
@@ -316,6 +317,11 @@ export default function ProfessorForm() {
       </Paper>
 
       {editando && <AtribuicoesDoProfessor professorId={id} />}
+      {editando && (
+        <Paper sx={{ p: 3, mt: 3 }}>
+          <HorariosDoProfessor professorId={id} />
+        </Paper>
+      )}
 
       <Dialog open={confirmandoExclusao} onClose={() => !enviando && setConfirmandoExclusao(false)}>
         <DialogTitle>Excluir {nomeOriginal}?</DialogTitle>

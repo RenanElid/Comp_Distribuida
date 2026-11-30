@@ -8,6 +8,7 @@ import {
   listarProfessores,
   listarTurmas,
 } from '../api/endpoints';
+import HorariosDoProfessor from '../componentes/HorariosDoProfessor';
 import { useAuth } from '../contexto/AuthContext';
 import useCarregamento from '../hooks/useCarregamento';
 import { NOMES_PERFIL, temAcessoAoPainel } from '../utils/permissoes';
@@ -72,6 +73,18 @@ const CONTAGENS = [
   { titulo: 'Disciplinas', caminho: '/disciplinas', carregar: async () => (await listarDisciplinas()).length },
 ];
 
+// A teacher sees his own week. The login user is linked to the teacher record by usuario_id.
+function MeusHorarios({ usuarioId }) {
+  const { dados } = useCarregamento(listarProfessores, []);
+  const professor = (dados ?? []).find((p) => p.usuario_id === usuarioId);
+  if (!professor) return null;
+  return (
+    <Box sx={{ mt: 4 }}>
+      <HorariosDoProfessor professorId={professor.id} titulo="Meus horários da semana" />
+    </Box>
+  );
+}
+
 export default function Inicio() {
   const { usuario } = useAuth();
   return (
@@ -90,6 +103,7 @@ export default function Inicio() {
           ))}
         </Box>
       )}
+      {usuario.perfil === 'TEACHER' && <MeusHorarios usuarioId={usuario.id} />}
       {!temAcessoAoPainel(usuario.perfil) && (
         <Typography color="text.secondary" sx={{ mt: 1 }}>
           Acompanhe notas e frequência pela página Notificações.

@@ -18,6 +18,7 @@ import {
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { atualizarAluno, buscarAluno, criarAluno, excluirAluno, listarResponsaveis } from '../api/endpoints';
 import AlertaErro from '../componentes/AlertaErro';
+import DocumentosDoAluno from '../componentes/DocumentosDoAluno';
 import { useAuth } from '../contexto/AuthContext';
 import { podeEditarAlunos } from '../utils/permissoes';
 
@@ -276,9 +277,7 @@ export default function AlunoForm() {
                   : 'Usuário com perfil Responsável que recebe as notificações de notas e frequência')
               }
             >
-              <MenuItem value="">
-                Sem responsável
-              </MenuItem>
+              <MenuItem value="">Sem responsável</MenuItem>
               {responsaveis.lista.map((responsavel) => (
                 <MenuItem key={responsavel.id} value={responsavel.id}>
                   {responsavel.email}
@@ -308,12 +307,14 @@ export default function AlunoForm() {
         </Stack>
       </Paper>
 
+      {editando && <DocumentosDoAluno alunoId={id} />}
+
       <Dialog open={confirmandoExclusao} onClose={() => !enviando && setConfirmandoExclusao(false)}>
         <DialogTitle>Excluir {nomeOriginal}?</DialogTitle>
         <DialogContent>
           <DialogContentText>
-            O cadastro do aluno será apagado, junto com as matrículas, notas e frequências dele. O login será
-            desativado. Essa ação não pode ser desfeita.
+            O cadastro do aluno será apagado, junto com as matrículas, notas, frequências e documentos dele. O login
+            será desativado. Essa ação não pode ser desfeita.
           </DialogContentText>
         </DialogContent>
         <DialogActions>

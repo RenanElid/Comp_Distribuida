@@ -56,16 +56,18 @@ Senha de todos: `Senha@123`.
 | `/login` | Login | Todos |
 | `/esqueci-senha`, `/redefinir-senha?token=` | Recuperação de senha (o link chega por email) | Todos, sem login |
 | `/verificar-email?token=` | Confirma o email (o link é pedido na página inicial) | Todos, sem login |
-| `/` | Início, com os totais de alunos, professores, turmas e disciplinas | Todos (totais só para ADMIN e TEACHER) |
-| `/alunos`, `/alunos/novo`, `/alunos/:id` | Lista com exportação CSV/PDF, cadastro e edição de alunos | ADMIN edita; TEACHER só consulta |
+| `/privacidade` | Aviso de privacidade (LGPD): dados tratados, quem acessa, proteção, prazo e direitos. Link no login e no rodapé | Todos, sem login |
+| `/` | Início, com os totais de alunos, professores, turmas e disciplinas. O professor vê também os horários da semana dele | Todos (totais só para ADMIN e TEACHER) |
+| `/alunos`, `/alunos/novo`, `/alunos/:id` | Lista com exportação CSV/PDF, cadastro e edição de alunos. Na edição, envio e download de documentos (PDF, JPG ou PNG até 5 MB, guardados criptografados) | ADMIN edita; TEACHER só consulta a lista |
 | `/alunos/:id/historico` | Histórico escolar: notas e presença de todas as turmas do aluno, com exportação | ADMIN e TEACHER |
-| `/professores`, `/professores/novo`, `/professores/:id` | Lista, cadastro e edição de professores, com as turmas de cada um | ADMIN edita; TEACHER só consulta |
-| `/turmas`, `/turmas/:id` | Turmas, professores por disciplina (atribuição) e matrículas | ADMIN edita; TEACHER matricula |
+| `/professores`, `/professores/novo`, `/professores/:id` | Lista, cadastro e edição de professores, com as turmas e a grade semanal de cada um | ADMIN edita; TEACHER só consulta |
+| `/turmas`, `/turmas/:id` | Turmas, professores por disciplina (atribuição), horário semanal (com aviso de conflito de turma e de professor) e matrículas | ADMIN edita; TEACHER matricula |
 | `/turmas/:id/chamada` | Chamada da turma inteira num dia | ADMIN e TEACHER |
 | `/disciplinas` | Cadastro de disciplinas | ADMIN edita; TEACHER só consulta |
 | `/relatorios?turma_id=` | Relatório da turma: frequência (destaca abaixo de 75%) e médias por disciplina, com exportação | ADMIN e TEACHER |
 | `/matriculas/:id` | Notas e frequência do aluno na turma | ADMIN e TEACHER lançam |
 | `/notificacoes` | Notificações do usuário logado | Todos |
+| `/auditoria` | Auditoria de logins (evento `user.logged`), com filtro por usuário e exportação | ADMIN |
 
 STUDENT e PARENT veem apenas Início e Notificações. Qualquer outra rota leva para Notificações.
 
